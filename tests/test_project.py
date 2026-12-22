@@ -58,6 +58,14 @@ class InstallerTests(unittest.TestCase):
         with patch.dict(os.environ, {"LOCALAPPDATA": str(self.folder)}):
             self.assertEqual(setup.install_default(), self.folder / "Programs" / "Promethium Sniper")
 
+    def test_selected_location_gets_app_subfolder(self):
+        downloads = self.folder / "Downloads"
+        destination = downloads / setup.APP_FOLDER
+        self.assertEqual(setup.installation_folder(downloads), destination)
+        self.assertEqual(setup.installation_folder(destination), destination)
+        self.assertEqual(setup.installation_folder(self.folder / "promethium sniper"),
+                         self.folder / "promethium sniper")
+
     @unittest.skipUnless(os.name == "nt", "Windows shortcuts require Windows")
     def test_shortcuts_in_temporary_folders(self):
         target = Path(sys.executable)

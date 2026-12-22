@@ -13,12 +13,13 @@ https://github.com/ropogofityma-stack/Promethium-Sniper/releases/latest
 
 Run it on 64-bit Windows. Setup downloads PromethiumSniper.exe from the latest
 published release, installs it under %LOCALAPPDATA%\Programs\Promethium Sniper
-by default, and creates Desktop and Start Menu shortcuts. You can choose a
-different writable folder and optionally launch the app after installation.
+by default, and creates Desktop and Start Menu shortcuts. Choose a different
+writable parent folder to install into its Promethium Sniper subfolder.
+You can optionally launch the app after installation.
 
 Run the same setup again to update. Close the app first. Setup replaces the
-application in the selected folder and leaves its saved data there. If you
-choose another folder, setup installs there instead. Internet access and a
+application in the Promethium Sniper subfolder and leaves its saved data there.
+If you choose another parent folder, setup installs there instead. Internet access and a
 public GitHub release containing the application are required.
 
 FEATURES

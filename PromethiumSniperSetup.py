@@ -17,13 +17,22 @@ APP_ASSET = "PromethiumSniper.exe"
 BG, PANEL, PURPLE = "#0b0b12", "#191927", "#9b5cff"
 TEXT, MUTED = "#f3efff", "#aaa3bd"
 USER_AGENT = "Promethium-Sniper-Installer"
+APP_FOLDER = "Promethium Sniper"
 
 
 def install_default():
     local = os.environ.get("LOCALAPPDATA")
     if not local:
         raise RuntimeError("The Windows Local AppData folder could not be located.")
-    return Path(local) / "Programs" / "Promethium Sniper"
+    return Path(local) / "Programs" / APP_FOLDER
+
+
+def installation_folder(parent):
+    """Create an app-specific directory under the selected location."""
+    parent = Path(parent)
+    if parent.name.casefold() == APP_FOLDER.casefold():
+        return parent
+    return parent / APP_FOLDER
 
 
 def latest_asset():
@@ -125,10 +134,10 @@ class Installer:
     def __init__(self, root):
         self.root = root
         root.title("Promethium Sniper Setup")
-        root.geometry("540x390")
+        root.geometry("540x420")
         root.resizable(False, False)
         root.configure(bg=BG)
-        self.folder = tk.StringVar(value=str(install_default()))
+        self.folder = tk.StringVar(value=str(install_default().parent))
         self.status = tk.StringVar(value="Ready to install or update.")
         self.launch = tk.BooleanVar(value=True)
         self.events = queue.Queue()
@@ -141,7 +150,7 @@ class Installer:
                  font=("Segoe UI", 9, "bold")).pack(pady=(0, 16))
         panel = tk.Frame(root, bg=PANEL, padx=18, pady=14)
         panel.pack(fill="x", padx=24)
-        tk.Label(panel, text="Installation folder", bg=PANEL, fg=TEXT,
+        tk.Label(panel, text="Install location (parent folder)", bg=PANEL, fg=TEXT,
                  font=("Segoe UI", 10, "bold")).pack(anchor="w")
         row = tk.Frame(panel, bg=PANEL)
         row.pack(fill="x", pady=(8, 0))
@@ -151,6 +160,8 @@ class Installer:
         self.browse_button = tk.Button(row, text="Browse", command=self.browse,
                                        bg="#34304a", fg=TEXT, relief="flat", padx=12)
         self.browse_button.pack(side="left", padx=(8, 0), ipady=4)
+        tk.Label(panel, text="Setup creates a Promethium Sniper folder here.",
+                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(6, 0))
         tk.Label(root, text="Downloads the latest published release from GitHub.",
                  bg=BG, fg=MUTED, font=("Segoe UI", 9)).pack(pady=(14, 8))
         style = ttk.Style(root)
@@ -194,7 +205,7 @@ class Installer:
         self.browse_button.config(state="disabled")
         self.progress["value"] = 0
         self.status.set("Checking the latest GitHub release...")
-        threading.Thread(target=self.install, args=(Path(folder),), daemon=True).start()
+        threading.Thread(target=self.install, args=(installation_folder(folder),), daemon=True).start()
 
     def install(self, folder):
         try:
